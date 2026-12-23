@@ -373,3 +373,14 @@ fn check_updates_is_in_help_menu_always_available_and_about_stays_last_on_pc() {
     assert!(pc.contains(&MenuAction::CheckUpdates.id()));
     assert_eq!(pc.last(), Some(&MenuAction::About.id()));
 }
+
+#[test]
+fn store_build_has_no_check_updates_in_the_pc_menu() {
+    let pc = tree_pc_for(true);
+    let help = menu_ids(pc.last().unwrap());
+    assert!(!help.contains(&MenuAction::CheckUpdates.id()));
+    assert_eq!(help.last(), Some(&MenuAction::About.id()));
+    let items = &pc.last().unwrap().items;
+    assert!(!items.windows(2).any(|w| matches!(w, [ItemDesc::Separator, ItemDesc::Separator])));
+    assert!(menu_ids(tree_pc_for(false).last().unwrap()).contains(&MenuAction::CheckUpdates.id()));
+}

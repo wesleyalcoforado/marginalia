@@ -75,8 +75,8 @@ impl MainView {
     /// texto inteiro aparece na dica ao passar o mouse.
     /// Barra de titulo (em cima, largura toda): a janela tem o titulo nativo transparente
     /// (`main.rs`), entao o app pinta a faixa, na cor da barra de status. No macOS os botoes
-    /// ficam por cima dela e a faixa nativa por baixo segue arrastando a janela e dando zoom no
-    /// duplo clique; em tela cheia o macOS esconde a barra e a faixa tambem. No Windows o sistema
+    /// ficam por cima dela e a faixa nativa por baixo segue arrastando a janela (o duplo clique
+    /// e tratado aqui); em tela cheia o macOS esconde a barra e a faixa tambem. No Windows o sistema
     /// nao desenha nada: o app marca a area de arrasto (o titulo) e desenha minimizar, maximizar
     /// e fechar (`window_buttons`).
     pub(super) fn title_bar(&self, window: &Window) -> impl IntoElement {
@@ -93,7 +93,18 @@ impl MainView {
             .text_xs()
             .text_color(rgb(t.soft_text));
         if !cfg!(target_os = "windows") {
-            return bar.justify_center().child(t!("app.name"));
+            // A faixa e desenhada pelo app, entao o duplo clique do macOS nao chega sozinho:
+            // o gpui aplica a escolha dos Ajustes do Sistema (ampliar, minimizar ou nada).
+            return bar
+                .id("barra-titulo")
+                .on_click(|ev, window, _| {
+                    if ev.click_count() == 2 {
+                        window.titlebar_double_click();
+                    }
+                })
+                .justify_center()
+                .child(t!("app.name"))
+                .into_any_element();
         }
         // Espaco do mesmo tamanho dos botoes, a esquerda, para o titulo ficar no centro. A area de
         // arrasto e irma dos botoes (nunca a pai): o gpui devolve a primeira area desenhada sob o
@@ -112,6 +123,7 @@ impl MainView {
                     .child(t!("app.name")),
             )
             .child(window_buttons(window.is_maximized()))
+            .into_any_element()
     }
 
     /// Barra de menus fora do macOS (la o sistema desenha a do app; aqui nao): os titulos de

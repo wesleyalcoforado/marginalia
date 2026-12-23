@@ -4,6 +4,8 @@
 use marginalia_core::app_data::AppData;
 use marginalia_core::update::{self, Check, Notice, Version};
 use std::io::Read;
+use std::path::Path;
+use std::sync::OnceLock;
 use std::time::Duration;
 
 /// A release publicada mais recente (o GitHub ignora rascunhos e pre-lancamentos neste endereco).
@@ -14,6 +16,19 @@ const ENV_URL: &str = "MARGINALIA_UPDATE_URL";
 
 const TIMEOUT: Duration = Duration::from_secs(5);
 const MAX_BODY: u64 = 1024 * 1024;
+
+/// Arquivo que `scripts/montar_msix.py` poe ao lado do executavel no pacote da Microsoft Store.
+const STORE_MARKER: &str = "STORE_BUILD";
+
+fn has_store_marker(app_dir: &Path) -> bool {
+    app_dir.join(STORE_MARKER).is_file()
+}
+
+/// O app veio da Microsoft Store? La quem atualiza e a Store: nada de checar versao no GitHub.
+pub fn is_store_build() -> bool {
+    static STORE: OnceLock<bool> = OnceLock::new();
+    *STORE.get_or_init(|| std::env::current_exe().ok().and_then(|exe| exe.parent().map(has_store_marker)).unwrap_or(false))
+}
 
 /// O endereco a consultar: o da variavel de ambiente, se definida e nao vazia, senao `API_URL`.
 pub fn endpoint() -> String {
@@ -61,7 +76,7 @@ pub fn auto_enabled(app_data: &AppData, now: i64, smoke: bool) -> bool {
     if smoke && std::env::var(ENV_URL).map_or(true, |u| u.trim().is_empty()) {
         return false;
     }
-    app_data.auto_update_check() && update::due(app_data.last_update_check(), now)
+    !is_store_build() && app_data.auto_update_check() && update::due(app_data.last_update_check(), now)
 }
 
 #[cfg(test)]

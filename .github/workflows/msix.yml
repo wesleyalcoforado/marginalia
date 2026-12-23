@@ -1,0 +1,51 @@
+name: Pacote da Microsoft Store
+
+# Gera o Marginalia.msix. Rode a mao, baixe o artefato e envie no Partner Center, que assina o pacote.
+# Os tres valores vem de Partner Center > Product management > Product identity.
+on:
+  workflow_dispatch:
+    inputs:
+      identity:
+        description: "Package/Identity/Name"
+        required: true
+      publisher:
+        description: "Package/Identity/Publisher (CN=...)"
+        required: true
+      publisher_display:
+        description: "Package/Properties/PublisherDisplayName"
+        required: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  msix:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.0
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install pillow
+
+      - name: Montar o MSIX
+        shell: pwsh
+        env:
+          MSIX_IDENTITY: ${{ inputs.identity }}
+          MSIX_PUBLISHER: ${{ inputs.publisher }}
+          MSIX_PUBLISHER_DISPLAY: ${{ inputs.publisher_display }}
+        run: scripts/empacotar_msix.ps1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: marginalia-msix
+          path: dist/Marginalia.msix
+          if-no-files-found: error

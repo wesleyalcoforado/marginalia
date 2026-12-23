@@ -114,3 +114,11 @@ fn only_https_origins_refuse_plain_http_redirects() {
     assert!(https_only_for("https://api.github.com/x"));
     assert!(!https_only_for("http://127.0.0.1:8080/"));
 }
+
+#[test]
+fn store_build_is_recognized_by_the_marker_next_to_the_executable() {
+    let dir = tempfile::tempdir().unwrap();
+    assert!(!has_store_marker(dir.path()));
+    std::fs::write(dir.path().join("STORE_BUILD"), "x").unwrap();
+    assert!(has_store_marker(dir.path()));
+}

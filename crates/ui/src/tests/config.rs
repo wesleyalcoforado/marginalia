@@ -160,3 +160,11 @@ fn update_check_line_reflects_and_changes_data() {
     d.restore_settings();
     assert!(d.auto_update_check());
 }
+
+#[test]
+fn store_build_does_not_offer_the_update_check() {
+    let has = |store| sections_for(&data(), store).iter().any(|s| s.lines.iter().any(|l| l.id == Id::UpdateCheck));
+    assert!(has(false));
+    assert!(!has(true));
+    assert!(sections_for(&data(), true).iter().all(|s| !s.lines.is_empty()), "nenhuma secao vazia");
+}

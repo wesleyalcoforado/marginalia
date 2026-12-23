@@ -211,7 +211,7 @@ Ao abrir, o app consulta em segundo plano (no máximo uma vez a cada 24 h) a úl
 GitHub. Se houver versão maior que a instalada, abre uma janelinha com **Baixar** (abre a página da release no navegador),
 **Agora não** e **Pular esta versão** (só volta a avisar de uma versão ainda maior). O app nunca baixa nem instala nada
 sozinho. Nada seu é enviado: é um GET anônimo, só com o nome e a versão do app no `User-Agent`. Sem internet, a checagem
-automática fica calada. **Ajuda → Buscar atualizações…** checa na hora e sempre responde (há versão nova, você já está na
+automática fica calada. **Na versão da Microsoft Store** não há checagem de versão (nem o item de menu nem a opção em Configurações): quem atualiza é a Store. **Ajuda → Buscar atualizações…** checa na hora e sempre responde (há versão nova, você já está na
 última, ou não foi possível verificar). Para desligar a checagem automática: Configurações → "Avisar sobre versão nova ao
 abrir". Rascunhos de release não contam: o aviso só aparece depois que a release é publicada.
 

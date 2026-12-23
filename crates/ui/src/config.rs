@@ -62,6 +62,22 @@ fn choice(label: String, active: bool) -> Choice {
 
 /// As secoes da tela, com a opcao ativa de cada linha lida de `app_data`.
 pub fn sections(app_data: &AppData) -> Vec<Section> {
+    sections_for(app_data, state::update_check::is_store_build())
+}
+
+/// `sections` para um pacote da Store (`store`) ou nao: o da Store nao oferece a checagem de versao.
+pub fn sections_for(app_data: &AppData, store: bool) -> Vec<Section> {
+    let mut sections = all_sections(app_data);
+    if store {
+        for s in &mut sections {
+            s.lines.retain(|l| l.id != Id::UpdateCheck);
+        }
+        sections.retain(|s| !s.lines.is_empty());
+    }
+    sections
+}
+
+fn all_sections(app_data: &AppData) -> Vec<Section> {
     let reopen = app_data.reopen_last_source();
     let update = app_data.auto_update_check();
     let theme = app_data.theme();

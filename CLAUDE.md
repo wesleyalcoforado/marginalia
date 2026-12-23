@@ -45,6 +45,8 @@ O código-fonte do gpui para consulta fica em `~/.cargo/registry/src/*/gpui-0.2.
 
 **Aviso de versão nova.** `marginalia_core::update` (lógica pura) + `state::update_check` (HTTP com `ureq`, bloqueante, no executor de fundo) + `ui::update_notice`/`main_view/update_screen.rs` (janela). O app lê `releases/latest` do repositório no GitHub (sem token): o GitHub ignora rascunhos, então publicar a release é o gatilho do aviso. A versão do app é a de `crates/ui/Cargo.toml` (`update::parse_own(env!("CARGO_PKG_VERSION"))` na `ui`; a de `state`/`core` não vale). `MARGINALIA_UPDATE_URL` troca o endereço (o smoke usa um servidor local; no smoke a checagem automática só roda com essa variável). Campos novos em `AppData`: `auto_update_check` (padrão sim), `last_update_check`, `skipped_version`. Nunca baixa nem instala nada.
 
+**Microsoft Store (MSIX).** `scripts\empacotar_msix.ps1` roda o `empacotar_win.ps1`, e `scripts/montar_msix.py` (testável em qualquer sistema) monta a pasta do pacote: o app, a marca `STORE_BUILD`, os logos e o `AppxManifest.xml`; depois `makeappx`. O workflow `msix.yml` (à mão) faz o mesmo e entrega `Marginalia.msix` para o Partner Center, que assina. Os três valores de identidade vêm de *Product identity*. Com `STORE_BUILD` ao lado do executável o app não checa versão nova (`state::update_check::is_store_build`).
+
 **Para quem publica:** suba `version` em `crates/ui/Cargo.toml`, crie a tag `v` + a mesma versão (`v0.2.0`; o workflow
 recusa se divergirem), espere o workflow gerar o **rascunho** da release, teste os zips e clique em **Publish release**.
 

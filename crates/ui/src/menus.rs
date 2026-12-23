@@ -465,6 +465,11 @@ pub fn tree() -> Vec<MenuDesc> {
 /// nome dele) que la nao existe por convencao. Configuracoes e Sair vao para o fim de Arquivo e
 /// Sobre para o fim de Ajuda. Nenhum item se perde: so muda de lugar.
 pub fn tree_pc() -> Vec<MenuDesc> {
+    tree_pc_for(state::update_check::is_store_build())
+}
+
+/// `tree_pc` para um pacote da Store (`store`) ou nao: o da Store nao tem "Buscar atualizacoes".
+pub fn tree_pc_for(store: bool) -> Vec<MenuDesc> {
     let mut menus = tree();
     let app = menus.remove(0);
     let (mut about, mut config, mut exit) = (None, None, None);
@@ -483,6 +488,14 @@ pub fn tree_pc() -> Vec<MenuDesc> {
     menus[file].items.extend(exit);
     menus[help].items.push(ItemDesc::Separator);
     menus[help].items.extend(about);
+    if store {
+        let items = &mut menus[help].items;
+        let check = items.iter().position(|i| matches!(i, ItemDesc::MenuAction { action_id, .. } if *action_id == MenuAction::CheckUpdates.id()));
+        // Sai o item e o separador que vinha antes dele (senao ficariam dois seguidos).
+        if let Some(i) = check {
+            items.drain(i.saturating_sub(1)..=i);
+        }
+    }
     menus
 }
 
